@@ -63,7 +63,9 @@ export default function App() {
 
         <div className="center-stage">
           <div className="planet-rotor">
-            <div className="planet" aria-hidden="true" />
+            <div className="planet" aria-hidden="true">
+              <div className="clouds" />
+            </div>
           </div>
 
           <div className="timer-card">

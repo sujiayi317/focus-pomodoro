@@ -7,6 +7,7 @@
   --glass: rgba(255,255,255,0.03);
 }
 
+
 *{box-sizing:border-box}
 html,body,#root{height:100%}
 body{
@@ -54,7 +55,7 @@ body{
   flex-wrap:wrap;
 }
 
-/* planet rotor: slow rotation */
+/* planet rotor: give perspective for tilt */
 .planet-rotor{
   width:260px;
   height:260px;
@@ -64,12 +65,64 @@ body{
   border-radius:50%;
   position:relative;
   filter: drop-shadow(0 6px 30px rgba(0,0,0,0.6));
-  animation: spin 60s linear infinite;
+  perspective: 900px; /* enables 3D tilt */
+}
+
+/* planet visual */
+/* planet now spins around tilted axis, clouds spin separately */
+.planet{
+  width:180px;
+  height:180px;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.06), rgba(255,255,255,0.02) 8%, transparent 20%),
+    radial-gradient(circle at 70% 65%, rgba(0,0,0,0.2), rgba(0,0,0,0.35) 40%, transparent 60%),
+    linear-gradient(145deg, #1f2a37 0%, #0f1720 60%, #123047 100%);
+  box-shadow: inset -10px -8px 30px rgba(255,255,255,0.02), 0 12px 40px rgba(8,12,18,0.7);
+  position:relative;
+  overflow:visible;
+
+  /* tilt and spin animation */
+  transform-style: preserve-3d;
+  transform: rotateX(18deg) rotateZ(0deg); /* keep a tilt */
+  animation: planet-spin 40s linear infinite;
 }
 
 @keyframes spin{
   from{transform:rotate(0)}
   to{transform:rotate(360deg)}
+}
+
+/* cloud layer (separate element) */
+.clouds{
+  position:absolute;
+  inset:6px;
+  border-radius:50%;
+  background:
+    radial-gradient(120px 60px at 20% 25%, rgba(255,255,255,0.14), transparent 30%),
+    radial-gradient(80px 36px at 60% 45%, rgba(255,255,255,0.12), transparent 30%),
+    radial-gradient(90px 40px at 30% 65%, rgba(255,255,255,0.1), transparent 30%),
+    radial-gradient(60px 30px at 75% 20%, rgba(255,255,255,0.09), transparent 30%);
+  opacity:0.85;
+  filter: blur(4px) saturate(1.1);
+  mix-blend-mode: screen;
+  transform: rotateX(18deg) rotateZ(0deg);
+  animation: clouds-spin 24s linear infinite reverse;
+  pointer-events:none;
+}
+
+/* subtle specular highlight that slightly moves with the planet rotation */
+.planet::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  pointer-events:none;
+  background: radial-gradient(circle at 25% 20%, rgba(255,255,255,0.055), transparent 14%),
+              radial-gradient(circle at 60% 75%, rgba(255,255,255,0.02), transparent 35%);
+  mix-blend-mode: screen;
+  filter: blur(3px);
+  transform: translateZ(1px);
 }
 
 /* planet visual */
@@ -86,7 +139,7 @@ body{
   overflow:visible;
 }
 
-/* a subtle ring/orbit around planet */
+/* ring around planet lightly */
 .planet::after{
   content:"";
   position:absolute;
@@ -187,19 +240,29 @@ body{
   color:rgba(255,255,255,0.35);
 }
 
+/* animations */
+@keyframes planet-spin{
+  from{ transform: rotateX(18deg) rotateZ(0deg); }
+  to{   transform: rotateX(18deg) rotateZ(360deg); }
+}
+
+@keyframes clouds-spin{
+  from{ transform: rotateX(18deg) rotateZ(0deg); }
+  to{   transform: rotateX(18deg) rotateZ(-360deg); }
+}
+
+
 /* responsiveness */
 @media (max-width:800px){
-  .center-stage{gap:18px}
   .planet-rotor{width:200px;height:200px}
   .planet{width:140px;height:140px}
+  .clouds{inset:5px}
   .time{font-size:38px;min-width:130px}
 }
 
 @media (max-width:420px){
-  .center-stage{flex-direction:column-reverse}
-  .panel{padding:18px}
   .planet-rotor{width:160px;height:160px}
   .planet{width:120px;height:120px}
+  .clouds{inset:4px}
   .timer-card{width:100%}
-  .durations{flex-direction:column;gap:6px}
 }
